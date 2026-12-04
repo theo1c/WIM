@@ -31,6 +31,14 @@
       "level": "high",
       "category": "Electrodes",
       "quantity": 8
+    },
+    {
+      "name": "nigga welder",
+      "reordered": false,
+      "level": "low",
+      "category": "Gas cylinders",
+      "quantity": 67,
+      "id": 6
     }
   ]
 }
