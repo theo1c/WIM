@@ -6,3 +6,15 @@
   font: inherit; font-weight: 400; background: var(--bg); color: var(--text);
 }
 .form input[aria-invalid="true"] { border-color: var(--low); }
+
+/* Stage 10: the "Reordered" checkbox row, on a single line */
+.form .checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}

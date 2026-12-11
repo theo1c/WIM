@@ -30,8 +30,11 @@ export default function ItemCard({ item, onToggle, onDelete }) {
           <span className={`badge badge-${item.level}`}>
             Stock: {LEVEL_LABELS[item.level]}
           </span>
+          {item.category_name && (
+            <span className={styles.category}>{item.category_name}</span>
+          )}
           <p className={styles.meta}>
-            {item.quantity} {UNITS[item.category] ?? "pcs"}
+            {item.quantity} {UNITS[item.category_name] ?? "pcs"}
           </p>
         </div>
       </div>

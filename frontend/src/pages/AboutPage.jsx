@@ -9,7 +9,7 @@ export default function AboutPage() {
         spools, contact tips) and warns visually, in red, when an item is close
         to running out.
       </p>
-      <p>Stack: React, Vite, React Router, json-server (Node.js, Express and MariaDB in later stages), Docker.</p>
+      <p>Stack: React, Vite, React Router, Node.js, Express, MariaDB (Docker), JWT authentication.</p>
     </section>
   );
 }

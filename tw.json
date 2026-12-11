@@ -2,5 +2,6 @@
   "resource": "items",
   "title": "name",
   "done": "reordered",
-  "sample": { "level": "low", "category": "Wire", "quantity": 5 }
+  "sample": { "level": "low", "category_id": 1, "quantity": 5 },
+  "categories": "categories"
 }

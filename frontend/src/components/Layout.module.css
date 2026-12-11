@@ -23,3 +23,16 @@
 .themeToggle:hover { background: rgba(255, 255, 255, 0.15); }
 .main { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
 .footer { text-align: center; color: var(--muted); padding: 24px 16px; }
+
+/* Stage 11: user name and sign-out button */
+.user { padding: 0 8px; font-weight: 600; }
+.logout {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  color: #fff;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+.logout:hover { background: rgba(255, 255, 255, 0.15); }

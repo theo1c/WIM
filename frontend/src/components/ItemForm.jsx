@@ -1,15 +1,24 @@
 import { useState } from "react";
-import { CATEGORIES, LEVELS } from "../constants.js";
+import { LEVELS } from "../constants.js";
 import styles from "./ItemForm.module.css";
 
 const NAME_MAX = 100;
+const EMPTY = { name: "", level: "medium", category_id: null, quantity: "", reordered: false };
 
-// Controlled form: React state is the source of truth for the fields
-export default function ItemForm({ onAdd }) {
-  const [name, setName] = useState("");
-  const [level, setLevel] = useState("medium");
-  const [category, setCategory] = useState(CATEGORIES[0]);
-  const [quantity, setQuantity] = useState("");
+// Used both for adding (inventory page) and for editing (detail page).
+export default function ItemForm({
+  categories = [],
+  initial = EMPTY,
+  onSubmit,
+  submitLabel = "Add item",
+  resetAfterSave = true,
+  showStatus = false,
+}) {
+  const [name, setName] = useState(initial.name);
+  const [level, setLevel] = useState(initial.level);
+  const [categoryId, setCategoryId] = useState(initial.category_id);
+  const [quantity, setQuantity] = useState(String(initial.quantity));
+  const [reordered, setReordered] = useState(initial.reordered);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
 
@@ -17,7 +26,7 @@ export default function ItemForm({ onAdd }) {
     const n = name.trim();
     if (n === "") return "Name is required.";
     if (n.length > NAME_MAX) return `Name has at most ${NAME_MAX} characters.`;
-    if (String(quantity).trim() === "") return "Quantity is required.";
+    if (quantity.trim() === "") return "Quantity is required.";
     const q = Number(quantity);
     if (!Number.isInteger(q) || q < 0) {
       return "Quantity must be a whole number, 0 or more.";
@@ -26,7 +35,7 @@ export default function ItemForm({ onAdd }) {
   }
 
   async function handleSubmit(e) {
-    e.preventDefault(); // stops the page reload
+    e.preventDefault();
     const message = validate();
     if (message) {
       setError(message);
@@ -35,17 +44,20 @@ export default function ItemForm({ onAdd }) {
     setError("");
     setSending(true);
     try {
-      await onAdd({
+      await onSubmit({
         name: name.trim(),
-        reordered: false,
         level,
-        category,
+        category_id: categoryId,
         quantity: Number(quantity),
+        reordered,
       });
-      setName("");
-      setLevel("medium");
-      setCategory(CATEGORIES[0]);
-      setQuantity("");
+      if (resetAfterSave) {
+        setName(EMPTY.name);
+        setLevel(EMPTY.level);
+        setCategoryId(EMPTY.category_id);
+        setQuantity(EMPTY.quantity);
+        setReordered(EMPTY.reordered);
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -83,14 +95,18 @@ export default function ItemForm({ onAdd }) {
       </label>
       <label>
         Category
+        {/* values in a select are text; they are converted back to a number or null */}
         <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          data-testid="form-category"
+          value={categoryId ?? ""}
+          onChange={(e) =>
+            setCategoryId(e.target.value === "" ? null : Number(e.target.value))
+          }
+          data-testid="form-category_id"
         >
-          {CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {c}
+          <option value="">No category</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
             </option>
           ))}
         </select>
@@ -107,13 +123,24 @@ export default function ItemForm({ onAdd }) {
           data-testid="form-quantity"
         />
       </label>
+      {showStatus && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={reordered}
+            onChange={(e) => setReordered(e.target.checked)}
+            data-testid="form-reordered"
+          />
+          Reordered
+        </label>
+      )}
       {error && (
         <p className="error" data-testid="form-error">
           {error}
         </p>
       )}
       <button type="submit" className="btn" disabled={sending} data-testid="form-submit">
-        {sending ? "Saving..." : "Add item"}
+        {sending ? "Saving..." : submitLabel}
       </button>
     </form>
   );

@@ -17,3 +17,14 @@
 .alert .status { color: var(--low); font-weight: 600; }
 
 .done .title { text-decoration: line-through; color: var(--muted); }
+
+/* Stage 10: the category label, next to the stock badge */
+.category {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.75rem;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+}

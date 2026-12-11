@@ -1,8 +1,6 @@
 // Server-side validation: data from the client is never trusted.
-// ADAPT: fields and fixed values of this project.
-// These values must be identical to the ones in frontend/src/constants.js.
+// These values must be identical to the ENUM in schema.sql and to frontend/src/constants.js.
 export const LEVELS = ["low", "medium", "high"];
-export const CATEGORIES = ["Electrodes", "Wire", "Nozzles", "Gas cylinders"];
 const NAME_MAX = 100;
 
 // partial = true for PATCH (only the fields that were sent are checked)
@@ -29,14 +27,6 @@ export function validateItem(body, { partial = false } = {}) {
     }
   }
 
-  if (!partial || body.category !== undefined) {
-    if (!CATEGORIES.includes(body.category)) {
-      errors.push(`category must be one of: ${CATEGORIES.join(", ")}`);
-    } else {
-      data.category = body.category;
-    }
-  }
-
   if (!partial || body.quantity !== undefined) {
     const q = body.quantity ?? 0;
     if (!Number.isInteger(q) || q < 0) {
@@ -54,6 +44,16 @@ export function validateItem(body, { partial = false } = {}) {
     }
   } else if (!partial) {
     data.reordered = false;
+  }
+
+  // null or missing means no category
+  if (!partial || body.category_id !== undefined) {
+    const c = body.category_id ?? null;
+    if (c !== null && (!Number.isInteger(c) || c <= 0)) {
+      errors.push("category_id must be a valid id or null");
+    } else {
+      data.category_id = c;
+    }
   }
 
   return { errors, data };

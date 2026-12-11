@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
 import ItemList from "../components/ItemList.jsx";
 import ItemForm from "../components/ItemForm.jsx";
-import { createItem, deleteItem, fetchItems, updateItem } from "../api.js";
+import {
+  createItem,
+  deleteItem,
+  fetchCategories,
+  fetchItems,
+  updateItem,
+} from "../api.js";
 import styles from "./ItemsPage.module.css";
 
 export default function ItemsPage() {
   const [items, setItems] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -14,11 +21,18 @@ export default function ItemsPage() {
     let ignore = false; // do not set state if the page was left in the meantime
     async function load() {
       try {
-        const data = await fetchItems();
-        if (!ignore) setItems(data);
+        // both requests start in parallel
+        const [itemsData, categoriesData] = await Promise.all([
+          fetchItems(),
+          fetchCategories(),
+        ]);
+        if (!ignore) {
+          setItems(itemsData);
+          setCategories(categoriesData);
+        }
       } catch (err) {
         if (!ignore) {
-          setError(`Could not load the data: ${err.message}. Is the API running (npm run api)?`);
+          setError(`Could not load the data: ${err.message}. Is the API running (npm run dev in backend/)?`);
         }
       } finally {
         if (!ignore) setLoading(false);
@@ -33,7 +47,7 @@ export default function ItemsPage() {
   // Server first, then state: only what was saved reaches the screen
   async function handleAdd(item) {
     const created = await createItem(item); // the server returns the item with its id
-    setItems((prev) => [...prev, created]);
+    setItems((prev) => [created, ...prev]); // newest first, like the server
   }
 
   async function handleToggleReordered(id) {
@@ -63,7 +77,7 @@ export default function ItemsPage() {
     <div className={styles.grid}>
       <section className="panel">
         <h2>Add item</h2>
-        <ItemForm onAdd={handleAdd} />
+        <ItemForm categories={categories} onSubmit={handleAdd} />
       </section>
       <section className="panel">
         <h2>My inventory</h2>
